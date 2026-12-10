@@ -1,0 +1,40 @@
+name: Mac
+
+# Builds OEP Studio in the cloud on every push (or when you press "Run workflow"),
+# runs the OEPKit tests, and attaches a DMG to the run.
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Swift version
+        run: swift --version
+
+      - name: Test OEPKit
+        run: swift test
+
+      - name: Build OEP Studio.app
+        env:
+          OEP_BUILD: ${{ github.run_number }}
+        run: |
+          chmod +x build.sh
+          ./build.sh --no-install
+
+      - name: Make the disk image
+        run: |
+          mkdir -p dmg
+          ditto "build/OEP Studio.app" "dmg/OEP Studio.app"
+          ln -s /Applications dmg/Applications
+          hdiutil create -volname "OEP Studio" -srcfolder dmg -ov -format UDZO "OEP-Studio-${{ github.run_number }}.dmg"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: OEP-Studio-${{ github.run_number }}
+          path: OEP-Studio-${{ github.run_number }}.dmg
