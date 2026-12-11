@@ -16,6 +16,14 @@ struct RootView: View {
         .background(Theme.window)
         .onAppear {
             PlayerWindowOpener.shared.open = { url in openWindow(id: "player", value: url) }
+            // `--open <edition> [--mode Map]` (used for screenshots in CI)
+            let args = CommandLine.arguments
+            if let i = args.firstIndex(of: "--open"), args.count > i + 1 {
+                store.open(URL(fileURLWithPath: args[i + 1]))
+                if let m = args.firstIndex(of: "--mode"), args.count > m + 1, let mode = WorkspaceMode(rawValue: args[m + 1]) { store.mode = mode }
+                if args.contains("--select-button"), let s = store.selectedScreen { store.selectedButtonID = s.buttons.first?.id }
+                return
+            }
             if store.project == nil, let last = store.recentProjects.first, UserDefaults.standard.bool(forKey: "reopenLast") {
                 store.open(last)
             }

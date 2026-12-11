@@ -8,6 +8,8 @@ struct OEPStudioApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
     @StateObject private var store = ProjectStore()
 
+    init() { SelfTest.runIfRequested() }
+
     var body: some Scene {
         WindowGroup("OEP Studio", id: "studio") {
             RootView()

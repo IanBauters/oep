@@ -27,6 +27,35 @@ jobs:
           chmod +x build.sh
           ./build.sh --no-install
 
+      - name: Self-test (build a demo package, validate, play)
+        run: '"build/OEP Studio.app/Contents/MacOS/OEPStudio" --selftest "$RUNNER_TEMP/selftest"'
+
+      - name: Validate the demo package with oeptool
+        run: |
+          "build/OEP Studio.app/Contents/MacOS/oeptool" validate "$RUNNER_TEMP/selftest/Demo.oep" --checksums
+          "build/OEP Studio.app/Contents/MacOS/oeptool" info "$RUNNER_TEMP/selftest/Demo.oep"
+          "build/OEP Studio.app/Contents/MacOS/oeptool" list "$RUNNER_TEMP/selftest/Demo.oep"
+
+      - name: Screenshots
+        continue-on-error: true
+        run: |
+          mkdir -p shots
+          for mode in Edit Map Templates Simulate; do
+            "build/OEP Studio.app/Contents/MacOS/OEPStudio" --open "$RUNNER_TEMP/selftest/Demo.oepstudio" --mode $mode --select-button &
+            pid=$!
+            sleep 12
+            screencapture -x "shots/$mode.png" || true
+            kill $pid || true
+            sleep 2
+          done
+          cp "$RUNNER_TEMP/selftest/Demo.oep" shots/ || true
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: screenshots-${{ github.run_number }}
+          path: shots
+
       - name: Make the disk image
         run: |
           mkdir -p dmg
