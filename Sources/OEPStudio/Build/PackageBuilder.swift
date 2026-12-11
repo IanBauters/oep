@@ -1,4 +1,5 @@
 import Foundation
+import CoreGraphics
 import OEPKit
 
 /// Builds a `.oep`: renders menu loops, converts media to the profile's formats, then writes
