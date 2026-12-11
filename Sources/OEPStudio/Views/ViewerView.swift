@@ -184,6 +184,8 @@ struct FocusArrows: View {
             for b in screen.buttons {
                 for d in Direction.allCases {
                     guard let tid = b.link(d), let t = screen.button(tid) else { continue }
+                    if d == .up, t.down == b.id { continue }
+                    if d == .left, t.right == b.id { continue }
                     let (from, to, bend) = endpoints(b, t, d)
                     var path = Path()
                     path.move(to: from)

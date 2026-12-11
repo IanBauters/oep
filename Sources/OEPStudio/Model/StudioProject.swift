@@ -248,3 +248,44 @@ struct RGBA: Codable, Equatable, Hashable {
     }
     func withAlpha(_ v: Double) -> RGBA { RGBA(r: r, g: g, b: b, a: v) }
 }
+
+extension MenuScreen {
+    /// Lays buttons out in the title-safe area as a column, row or grid, clear of the template's title.
+    mutating func arrangeButtons(_ layout: ButtonLayout) {
+        let n = buttons.count
+        guard n > 0 else { return }
+        let safe = OEPKit.Rect.titleSafe
+        switch layout {
+        case .column:
+            let h = 72.0, gap = 14.0
+            let preferredTop: Double
+            switch template.kind {
+            case .dusk, .paperCut: preferredTop = 500
+            case .archiveReel: preferredTop = 430
+            default: preferredTop = 600
+            }
+            let top = max(safe.y, min(safe.maxY - Double(n) * (h + gap), preferredTop))
+            let x: Double
+            switch template.kind {
+            case .inkWash: x = safe.maxX - 560
+            case .monolith, .splitScreen, .plain: x = 960 - 280
+            case .archiveReel: x = 340
+            default: x = 200
+            }
+            for i in 0..<n { buttons[i].x = x; buttons[i].y = top + Double(i) * (h + gap); buttons[i].w = 560; buttons[i].h = h }
+        case .row:
+            let gap = 24.0
+            let w = min(380, (safe.w - Double(n - 1) * gap) / Double(n))
+            let total = Double(n) * w + Double(n - 1) * gap
+            for i in 0..<n { buttons[i].x = 960 - total / 2 + Double(i) * (w + gap); buttons[i].y = safe.maxY - 110; buttons[i].w = w; buttons[i].h = 72 }
+        case .grid:
+            let cols = 3, gap = 28.0
+            let w = (safe.w - Double(cols - 1) * gap) / Double(cols), h = 200.0
+            for i in 0..<n {
+                buttons[i].x = safe.x + Double(i % cols) * (w + gap)
+                buttons[i].y = 330 + Double(i / cols) * (h + gap)
+                buttons[i].w = w; buttons[i].h = h
+            }
+        }
+    }
+}

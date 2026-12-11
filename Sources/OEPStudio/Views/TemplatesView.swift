@@ -66,6 +66,7 @@ struct TemplatesView: View {
             s.template = k.defaults
             s.template.titleSize = keep.titleSize
             s.buttonStyle = k.buttonLook
+            s.arrangeButtons(keep.layout)
         }
         return s
     }
@@ -164,7 +165,7 @@ struct ScreenParameters: View {
                 InspectorRow(label: "Particles") { Slider(value: bind(\.template.particles), in: 0...1) }
                 InspectorRow(label: "Film grain") { Slider(value: bind(\.template.grain), in: 0...1) }
                 InspectorRow(label: "Loop length") {
-                    Picker("", selection: bind(\.loopLength)) { Text("12 s").tag(12.0); Text("20 s").tag(20.0); Text("30 s").tag(30.0) }.pickerStyle(.segmented).labelsHidden()
+                    Picker("", selection: bind(\.loopLength)) { ForEach(Array(Set([6.0, 12, 20, 30, s.loopLength])).sorted(), id: \.self) { Text("\(Int($0)) s").tag($0) } }.pickerStyle(.segmented).labelsHidden()
                 }
                 InspectorRow(label: "Buttons") {
                     Picker("", selection: Binding(get: { s.template.layout }, set: { l in

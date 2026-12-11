@@ -311,7 +311,7 @@ enum TemplateRenderer {
             switch t.kind {
             case .dusk, .paperCut: return (CGPoint(x: 200, y: 200), .left)
             case .inkWash: return (CGPoint(x: 1720, y: 230), .right)
-            case .archiveReel: return (CGPoint(x: 340, y: 700), .left)
+            case .archiveReel: return (CGPoint(x: 340, y: 170), .left)
             case .monolith, .splitScreen, .plain: return (CGPoint(x: 960, y: 330), .center)
             }
         }()

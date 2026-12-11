@@ -5,7 +5,7 @@ import OEPKit
 /// Drag the yellow edges to change the intro and loop; click or drag the ruler to scrub.
 struct MotionTimelineView: View {
     @EnvironmentObject var store: ProjectStore
-    @State private var zoom: Double = 40          // points per second
+    @State private var zoom: Double = 1            // 1 = whole menu fits
     @State private var dragOrigin: Double?
 
     let labelWidth: Double = 150
@@ -17,7 +17,7 @@ struct MotionTimelineView: View {
             if let s = store.selectedScreen, let p = store.project {
                 GeometryReader { geo in
                     let fit = (geo.size.width - labelWidth - 30) / max(10, s.totalLength + 2)
-                    let pps = max(8, min(zoom, fit * 2))
+                    let pps = max(8, fit * zoom)
                     ScrollView(.horizontal) {
                         ZStack(alignment: .topLeading) {
                             lanesView(s, p, pps: pps)
@@ -26,7 +26,6 @@ struct MotionTimelineView: View {
                         }
                         .frame(width: labelWidth + (s.totalLength + 4) * pps, height: geo.size.height, alignment: .topLeading)
                     }
-                    .onAppear { zoom = max(12, fit) }
                 }
             } else {
                 Text("Select a menu screen to see its motion timeline.").font(.system(size: 12)).foregroundStyle(Theme.text3).frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -44,7 +43,7 @@ struct MotionTimelineView: View {
             }
             Spacer()
             Image(systemName: "minus.magnifyingglass").foregroundStyle(Theme.text3)
-            Slider(value: $zoom, in: 8...160).frame(width: 120).controlSize(.small)
+            Slider(value: $zoom, in: 1...6).frame(width: 120).controlSize(.small)
             Image(systemName: "plus.magnifyingglass").foregroundStyle(Theme.text3)
         }
         .padding(.horizontal, 12).frame(height: 34)
