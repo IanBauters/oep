@@ -8,6 +8,9 @@ on:
   pull_request:
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: macos-latest
@@ -50,11 +53,16 @@ jobs:
           done
           cp "$RUNNER_TEMP/selftest/Demo.oep" shots/ || true
 
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: screenshots-${{ github.run_number }}
-          path: shots
+      - name: Publish screenshots to the screenshots branch
+        if: github.event_name != 'pull_request'
+        continue-on-error: true
+        run: |
+          rm -f shots/Demo.oep
+          cd shots
+          git init -q -b screenshots
+          git -c user.name=ci -c user.email=ci@users.noreply.github.com add -A
+          git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "Screenshots of run ${{ github.run_number }}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" screenshots
 
       - name: Make the disk image
         run: |
